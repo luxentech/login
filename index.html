@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LUXEN TECH | بوابة الدخول</title>
+
+    <link rel="icon" href="assets/favicon.png" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- المتغيرات والتصميم الأساسي --- */
+        :root {
+            --bg-color: #05070a;
+            --container-bg: rgba(15, 17, 26, 0.75);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --input-bg: rgba(10, 12, 20, 0.6);
+            --input-focus-bg: rgba(20, 23, 38, 0.9);
+            --border-color: rgba(255, 255, 255, 0.15);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --primary: #8b5cf6;
+            --secondary: #3b82f6;
+            --accent: #06b6d4;
+            --dropdown-bg: #161822;
+            --dropdown-hover: rgba(139, 92, 246, 0.25);
+            --dropdown-border: #2d3748;
+            --shadow-color: rgba(0, 0, 0, 0.8);
+            --glow-opacity: 0.25;
+            --line-opacity: 0.85;
+            --aura-opacity: 0.75;
+        }
+
+        [data-theme="light"] {
+            --bg-color: #f8fafc;
+            --container-bg: rgba(255, 255, 255, 0.9);
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --input-bg: rgba(241, 245, 249, 0.8);
+            --input-focus-bg: #ffffff;
+            --border-color: rgba(0, 0, 0, 0.15);
+            --glass-border: rgba(255, 255, 255, 0.9);
+            --primary: #7c3aed;
+            --secondary: #2563eb;
+            --accent: #0ea5e9;
+            --dropdown-bg: #ffffff;
+            --dropdown-hover: #f1f5f9;
+            --dropdown-border: #e2e8f0;
+            --shadow-color: rgba(148, 163, 184, 0.3);
+            --glow-opacity: 0.15;
+            --line-opacity: 0.6;
+            --aura-opacity: 0.4;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: var(--bg-color);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px; 
+            color: var(--text-main);
+            position: relative;
+            overflow-x: hidden; 
+            z-index: 1;
+            transition: background-color 0.6s cubic-bezier(0.4, 0, 0.2, 1), color 0.6s ease;
+        }
+
+        /* --- زر تغيير الوضع (معدل ليكون داخل البطاقة) --- */
+        .theme-toggle {
+            position: absolute; top: 20px; left: 20px;
+            width: 44px; height: 44px; border-radius: 50%;
+            background: var(--container-bg);
+            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color); color: var(--text-main);
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; z-index: 100;
+            box-shadow: 0 4px 15px var(--shadow-color), 0 0 15px rgba(139, 92, 246, 0.3);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .theme-toggle:hover { transform: scale(1.1) translateY(-2px); border-color: var(--accent); box-shadow: 0 8px 30px rgba(6, 182, 212, 0.6); }
+        .theme-toggle svg { width: 22px; height: 22px; position: absolute; transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
+        
+        .sun-icon { opacity: 0; transform: rotate(-90deg) scale(0.5); }
+        .moon-icon { opacity: 1; transform: rotate(0) scale(1); }
+        [data-theme="light"] .sun-icon { opacity: 1; transform: rotate(0) scale(1); color: #f59e0b; }
+        [data-theme="light"] .moon-icon { opacity: 0; transform: rotate(90deg) scale(0.5); }
+
+        /* --- الخلفيات وتتبع الماوس --- */
+        .mouse-glow {
+            position: fixed; width: 600px; height: 600px;
+            background: radial-gradient(circle, rgba(139, 92, 246, var(--glow-opacity)) 0%, transparent 60%);
+            border-radius: 50%; pointer-events: none;
+            transform: translate(-50%, -50%); z-index: -2;
+            opacity: 0; transition: opacity 0.3s ease;
+            will-change: transform, left, top;
+        }
+
+        .tech-grid {
+            position: fixed; inset: 0; z-index: -3;
+            background-image: 
+                linear-gradient(rgba(139, 92, 246, 0.08) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(139, 92, 246, 0.08) 1px, transparent 1px);
+            background-size: 50px 50px;
+            mask-image: radial-gradient(ellipse at center, black 50%, transparent 90%);
+            -webkit-mask-image: radial-gradient(ellipse at center, black 50%, transparent 90%);
+        }
+
+        /* --- الهالة المضيئة خلف البطاقة --- */
+        .card-aura {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 650px;
+            height: 750px;
+            background: radial-gradient(circle, var(--primary) 0%, var(--accent) 40%, var(--secondary) 80%, transparent 100%);
+            filter: blur(65px);
+            opacity: var(--aura-opacity);
+            z-index: 1;
+            border-radius: 50%;
+            animation: pulseAura 10s ease-in-out infinite alternate;
+            pointer-events: none;
+        }
+
+        @keyframes pulseAura {
+            0% { transform: translate(-50%, -50%) scale(0.95); opacity: calc(var(--aura-opacity) - 0.15); filter: blur(60px); }
+            100% { transform: translate(-50%, -50%) scale(1.05); opacity: calc(var(--aura-opacity) + 0.15); filter: blur(75px); }
+        }
+
+        /* --- الحاوية الأساسية --- */
+        .container {
+            background: var(--container-bg);
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            padding: 45px 40px; border-radius: 24px;
+            box-shadow: 
+                0 30px 60px -10px var(--shadow-color), 
+                0 0 50px rgba(139, 92, 246, 0.3),
+                inset 0 1px 1px var(--glass-border),
+                inset 0 0 30px rgba(6, 182, 212, 0.15);
+            max-width: 460px; width: 100%; position: relative; margin: auto; z-index: 2;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid var(--border-color);
+        }
+
+        /* إشعاع التوهج المحيط بالبطاقة */
+        .container::before {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 28px;
+            background: linear-gradient(135deg, var(--primary), transparent 30%, transparent 70%, var(--accent));
+            background-size: 200% 200%;
+            z-index: -2;
+            animation: borderGlow 10s linear infinite;
+            filter: blur(18px);
+            opacity: 0.9;
+        }
+
+        /* الإطار المتحرك الحاد حول البطاقة */
+        .container::after {
+            content: '';
+            position: absolute;
+            inset: -3px; 
+            border-radius: 27px; 
+            background: linear-gradient(135deg, var(--primary), transparent 40%, transparent 60%, var(--accent));
+            background-size: 200% 200%;
+            z-index: -1;
+            animation: borderGlow 10s linear infinite;
+            opacity: 1;
+        }
+
+        @keyframes borderGlow {
+            0% { background-position: 0% 0%; }
+            50% { background-position: 100% 100%; }
+            100% { background-position: 0% 0%; }
+        }
+        
+        /* --- الهيدر والشعار --- */
+        .logo { text-align: center; margin-bottom: 35px; position: relative; z-index: 3; }
+        .logo-icon {
+            width: 76px; height: 76px; 
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: 22px; display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 16px; 
+            box-shadow: 0 10px 35px rgba(139, 92, 246, 0.5), inset 0 2px 5px rgba(255,255,255,0.4);
+            transform: rotate(-5deg); transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .container:hover .logo-icon { transform: rotate(0deg) scale(1.15); box-shadow: 0 15px 45px rgba(6, 182, 212, 0.7); }
+        .logo-icon svg { width: 40px; height: 40px; color: white; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3)); }
+        
+        h1 { color: var(--text-main); font-size: 28px; font-weight: 800; margin-bottom: 8px; letter-spacing: -0.5px; text-shadow: 0 2px 15px rgba(139, 92, 246, 0.3); }
+        .subtitle { color: var(--text-muted); font-size: 15px; font-weight: 500; }
+        
+        /* --- النماذج (Forms) --- */
+        .form-wrapper { display: none; animation: slideUpFade 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; position: relative; z-index: 3;}
+        .form-wrapper.active { display: block; }
+        
+        @keyframes slideUpFade { 
+            from { opacity: 0; transform: translateY(20px); filter: blur(5px); } 
+            to { opacity: 1; transform: translateY(0); filter: blur(0); } 
+        }
+
+        .form-group { margin-bottom: 22px; position: relative; }
+        label { display: block; margin-bottom: 8px; color: var(--text-main); font-weight: 600; font-size: 14px; transition: color 0.3s, transform 0.3s; transform-origin: right; text-shadow: 0 0 10px rgba(0,0,0,0.5); }
+        
+        input {
+            width: 100%; padding: 15px 18px;
+            border: 1px solid var(--border-color); border-radius: 14px; 
+            font-size: 15px; font-family: inherit; font-weight: 600;
+            background: var(--input-bg); color: var(--text-main);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); 
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.2);
+        }
+        
+        input:focus {
+            outline: none; border-color: var(--accent); background: var(--input-focus-bg);
+            box-shadow: 0 0 20px rgba(6, 182, 212, 0.3), inset 0 2px 4px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+        .form-group:focus-within label { color: var(--accent); transform: scale(1.05); text-shadow: 0 0 15px rgba(6, 182, 212, 0.5); }
+        input::placeholder { color: var(--text-muted); opacity: 0.7; font-weight: 500; }
+
+        .password-wrapper { position: relative; width: 100%; }
+        .password-wrapper input { padding-left: 50px; direction: ltr; text-align: left; letter-spacing: 3px; font-weight: 800;}
+        .password-wrapper input::placeholder { text-align: right; letter-spacing: normal; font-weight: 500;}
+        
+        .toggle-password {
+            position: absolute; left: 16px; top: 50%; transform: translateY(-50%);
+            color: var(--text-muted); cursor: pointer; display: flex; align-items: center; justify-content: center;
+            background: none; border: none; padding: 5px; outline: none; z-index: 2; border-radius: 8px;
+            transition: all 0.3s;
+        }
+        .toggle-password:hover { color: var(--accent); background: rgba(6, 182, 212, 0.15); transform: translateY(-50%) scale(1.15); }
+        .toggle-password svg { width: 20px; height: 20px; }
+        
+        .toggle-password .eye-open { display: none; }
+        .toggle-password .eye-closed { display: block; }
+        .toggle-password.active .eye-open { display: block; color: var(--accent); filter: drop-shadow(0 0 8px var(--accent));}
+        .toggle-password.active .eye-closed { display: none; }
+        
+        button[type="submit"] {
+            width: 100%; padding: 16px; margin-top: 15px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            color: white; border: none; border-radius: 14px;
+            font-size: 17px; font-weight: 800; font-family: inherit;
+            cursor: pointer; transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 10px 25px rgba(139, 92, 246, 0.5), inset 0 2px 4px rgba(255,255,255,0.2);
+            position: relative; overflow: hidden; z-index: 1;
+        }
+        
+        button[type="submit"]::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(135deg, var(--accent) 0%, var(--primary) 100%);
+            opacity: 0; transition: opacity 0.4s ease; z-index: -1;
+        }
+
+        button[type="submit"]::after {
+            content: ''; position: absolute; top: 0; left: -100%; width: 50%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent);
+            transform: skewX(-25deg); animation: shimmer 2.5s infinite cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes shimmer { 0% { left: -100%; } 20%, 100% { left: 200%; } }
+        button[type="submit"]:hover { transform: translateY(-4px) scale(1.03); box-shadow: 0 15px 35px rgba(6, 182, 212, 0.6); letter-spacing: 1.5px; }
+        button[type="submit"]:hover::before { opacity: 1; }
+        button[type="submit"]:active { transform: translateY(1px); box-shadow: 0 5px 15px rgba(124, 58, 237, 0.4); }
+        button[type="submit"]:disabled { opacity: 0.7; cursor: not-allowed; transform: none; box-shadow: none; filter: grayscale(1); }
+        
+        .message { 
+            padding: 16px; border-radius: 14px; margin-bottom: 24px; font-size: 14px; font-weight: 700;
+            display: flex; align-items: center; gap: 12px; animation: slideUpFade 0.4s ease-out; 
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+        .success { background: rgba(16, 185, 129, 0.2); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.4); text-shadow: 0 0 10px rgba(16,185,129,0.3);}
+        .error { background: rgba(239, 68, 68, 0.2); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.4); text-shadow: 0 0 10px rgba(239,68,68,0.3);}
+        
+        .toggle-link { text-align: center; margin-top: 30px; color: var(--text-muted); font-size: 15px; font-weight: 600;}
+        .toggle-link a { color: var(--accent); text-decoration: none; font-weight: 800; transition: all 0.3s; cursor: pointer; padding: 5px 10px; border-radius: 8px; position: relative; display: inline-block;}
+        .toggle-link a::after { content: ''; position: absolute; width: 100%; transform: scaleX(0); height: 2px; bottom: 0; left: 0; background-color: var(--primary); transform-origin: bottom right; transition: transform 0.3s ease-out; }
+        .toggle-link a:hover::after { transform: scaleX(1); transform-origin: bottom left; }
+        .toggle-link a:hover { color: var(--primary); text-shadow: 0 0 12px rgba(139, 92, 246, 0.5); }
+
+        .phone-input-container { display: flex; gap: 12px; direction: ltr; }
+        .phone-number-input { flex: 1; }
+        .phone-number-input input { direction: ltr; text-align: left; }
+        
+        .country-selector { position: relative; min-width: 125px; }
+        .country-selector-btn {
+            width: 100%; height: 100%; padding: 0 16px;
+            border: 1px solid var(--border-color); border-radius: 14px;
+            font-size: 15px; font-family: inherit; font-weight: 700;
+            background: var(--input-bg); color: var(--text-main); cursor: pointer; 
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+            transition: all 0.3s; box-shadow: inset 0 2px 8px rgba(0,0,0,0.2);
+        }
+        .country-selector-btn:hover, .country-selector.open .country-selector-btn { 
+            border-color: var(--accent); background: var(--input-focus-bg); box-shadow: 0 0 15px rgba(6, 182, 212, 0.2);
+        }
+        .country-selector-btn .arrow { font-size: 12px; color: var(--text-muted); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .country-selector.open .arrow { transform: rotate(180deg); color: var(--accent); filter: drop-shadow(0 0 5px var(--accent));}
+        
+        .country-dropdown {
+            position: absolute; top: calc(100% + 15px); left: 0; right: 0; 
+            background: var(--dropdown-bg); border: 1px solid var(--accent); 
+            border-radius: 16px; max-height: 250px; overflow: hidden; display: flex; flex-direction: column;
+            z-index: 1000; opacity: 0; visibility: hidden; transform: translateY(-15px) scale(0.95);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5), 0 0 30px rgba(6, 182, 212, 0.2);
+            backdrop-filter: blur(25px);
+        }
+        .country-selector.open .country-dropdown { opacity: 1; visibility: visible; transform: translateY(0) scale(1); }
+        
+        .country-search { padding: 12px; border-bottom: 1px solid var(--dropdown-border); background: var(--dropdown-bg); z-index: 2; }
+        .country-search input { width: 100%; padding: 12px 14px; border-radius: 10px; font-size: 14px; direction: rtl; background: var(--input-bg); border: 1px solid var(--border-color);}
+        
+        .country-list { overflow-y: auto; padding: 8px; flex: 1; }
+        .country-list::-webkit-scrollbar { width: 6px; }
+        .country-list::-webkit-scrollbar-track { background: transparent; }
+        .country-list::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 10px; }
+        .country-list::-webkit-scrollbar-thumb:hover { background: var(--primary); }
+        
+        .country-option { 
+            padding: 12px; display: flex; align-items: center; gap: 12px; 
+            cursor: pointer; border-radius: 10px; transition: all 0.2s; 
+        }
+        .country-option:hover { background: var(--dropdown-hover); transform: translateX(8px); }
+        .country-option.selected { background: rgba(6, 182, 212, 0.15); border-left: 4px solid var(--accent); box-shadow: inset 0 0 15px rgba(6, 182, 212, 0.1); }
+        .country-option .name { flex: 1; font-size: 14px; font-weight: 700; color: var(--text-main); text-align: right; }
+        .country-option .dial-code { font-size: 13px; color: var(--text-muted); font-weight: 800; direction: ltr; }
+
+        /* --- التجاوب مع الشاشات المختلفة (Responsive Design) --- */
+        @media (max-width: 768px) {
+            .card-aura {
+                width: 100vw;
+                height: 100vh;
+                filter: blur(80px);
+            }
+        }
+
+        @media (max-width: 500px) {
+            body {
+                padding: 20px 15px;
+            }
+            .container {
+                padding: 30px 20px;
+                border-radius: 20px;
+            }
+            /* تعديل زر الثيم ليناسب الشاشات الصغيرة داخل البطاقة */
+            .theme-toggle {
+                top: 15px;
+                left: 15px;
+                width: 38px;
+                height: 38px;
+            }
+            .theme-toggle svg {
+                width: 18px;
+                height: 18px;
+            }
+            .logo {
+                margin-bottom: 25px;
+            }
+            .logo-icon {
+                width: 60px;
+                height: 60px;
+                margin-bottom: 12px;
+                border-radius: 18px;
+            }
+            .logo-icon svg {
+                width: 30px;
+                height: 30px;
+            }
+            h1 {
+                font-size: 24px;
+            }
+            .subtitle {
+                font-size: 14px;
+            }
+            input {
+                padding: 12px 15px;
+                font-size: 14px;
+            }
+            .phone-input-container {
+                gap: 8px;
+            }
+            .country-selector {
+                min-width: 110px;
+            }
+            .country-selector-btn {
+                padding: 0 12px;
+                font-size: 14px;
+            }
+            button[type="submit"] {
+                padding: 14px;
+                font-size: 16px;
+                margin-top: 10px;
+            }
+            .toggle-link {
+                font-size: 14px;
+                margin-top: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="mouse-glow" id="mouseGlow"></div>
+    <div class="tech-grid"></div>
+
+    <div class="card-aura"></div>
+
+    <div class="container">
+        <button id="themeToggle" class="theme-toggle" aria-label="تبديل المظهر">
+            <svg class="sun-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+            </svg>
+            <svg class="moon-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
+            </svg>
+        </button>
+
+        <div class="logo">
+            <div class="logo-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>
+            </div>
+            <h1 id="mainTitle">إنشاء حساب جديد</h1>
+            <p class="subtitle" id="mainSubtitle">انضم إلى مجتمع LUXEN TECH</p>
+        </div>
+        
+        <div id="message"></div>
+        
+        <div id="registerWrapper" class="form-wrapper active">
+            <form id="registerForm">
+                <div class="form-group">
+                    <label for="name">الاسم الكامل</label>
+                    <input type="text" id="name" required placeholder="أدخل اسمك بالكامل" autocomplete="name">
+                </div>
+                
+                <div class="form-group">
+                    <label for="username">اسم المستخدم</label>
+                    <input type="text" id="username" required placeholder="مثال: ahmed_dev" pattern="[a-zA-Z0-9_]+" autocomplete="username">
+                </div>
+                
+                <div class="form-group">
+                    <label for="phone">رقم الهاتف</label>
+                    <div class="phone-input-container">
+                        <div class="phone-number-input">
+                            <input type="tel" id="phone" required placeholder="123 456 7890" autocomplete="tel-national">
+                        </div>
+                        <div class="country-selector" id="countrySelector">
+                            <button type="button" class="country-selector-btn" id="countrySelectorBtn">
+                                </button>
+                            <div class="country-dropdown">
+                                <div class="country-search">
+                                    <input type="text" id="countrySearch" placeholder="ابحث عن الدولة...">
+                                </div>
+                                <div class="country-list" id="countryList"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">كلمة المرور</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="password" required placeholder="••••••••" minlength="8" autocomplete="new-password">
+                        <button type="button" class="toggle-password" onclick="togglePasswordVisibility('password', this)" aria-label="إظهار كلمة المرور">
+                            <svg class="eye-open" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                            <svg class="eye-closed" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" /></svg>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="confirm">تأكيد كلمة المرور</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="confirm" required placeholder="••••••••" minlength="8" autocomplete="new-password">
+                        <button type="button" class="toggle-password" onclick="togglePasswordVisibility('confirm', this)" aria-label="إظهار كلمة المرور">
+                            <svg class="eye-open" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                            <svg class="eye-closed" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" /></svg>
+                        </button>
+                    </div>
+                </div>
+                
+                <button type="submit" id="registerBtn">إنشاء الحساب الآن</button>
+            </form>
+            
+            <div class="toggle-link">
+                لديك حساب بالفعل؟ <a id="switchToLogin">تسجيل الدخول</a>
+            </div>
+        </div>
+
+        <div id="loginWrapper" class="form-wrapper">
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="loginUsername">اسم المستخدم أو الهاتف</label>
+                    <input type="text" id="loginUsername" required placeholder="أدخل البيانات هنا" autocomplete="username">
+                </div>
+                
+                <div class="form-group">
+                    <label for="loginPassword">كلمة المرور</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="loginPassword" required placeholder="••••••••" autocomplete="current-password">
+                        <button type="button" class="toggle-password" onclick="togglePasswordVisibility('loginPassword', this)" aria-label="إظهار كلمة المرور">
+                            <svg class="eye-open" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                            <svg class="eye-closed" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" /></svg>
+                        </button>
+                    </div>
+                </div>
+                
+                <button type="submit" id="loginBtn">تسجيل الدخول</button>
+            </form>
+            
+            <div class="toggle-link">
+                مستخدم جديد؟ <a id="switchToRegister">أنشئ حسابك الآن</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const themeToggleBtn = document.getElementById('themeToggle');
+        const rootElement = document.documentElement;
+        
+        const savedTheme = localStorage.getItem('theme');
+        const prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
+        
+        if (savedTheme === 'light' || (!savedTheme && prefersLight)) {
+            rootElement.setAttribute('data-theme', 'light');
+        }
+
+        themeToggleBtn.addEventListener('click', () => {
+            const currentTheme = rootElement.getAttribute('data-theme');
+            if (currentTheme === 'light') {
+                rootElement.removeAttribute('data-theme');
+                localStorage.setItem('theme', 'dark');
+            } else {
+                rootElement.setAttribute('data-theme', 'light');
+                localStorage.setItem('theme', 'light');
+            }
+        });
+
+        const mouseGlow = document.getElementById('mouseGlow');
+        let isGlowVisible = false;
+
+        document.addEventListener('mousemove', (e) => {
+            if (!isGlowVisible) {
+                mouseGlow.style.opacity = '1';
+                isGlowVisible = true;
+            }
+            requestAnimationFrame(() => {
+                mouseGlow.style.transform = `translate(calc(${e.clientX}px - 50%), calc(${e.clientY}px - 50%))`;
+            });
+        });
+
+        document.addEventListener('mouseleave', () => {
+            mouseGlow.style.opacity = '0';
+            isGlowVisible = false;
+        });
+
+        window.togglePasswordVisibility = function(inputId, btnElement) {
+            const input = document.getElementById(inputId);
+            if (input.type === 'password') {
+                input.type = 'text';
+                btnElement.classList.add('active');
+            } else {
+                input.type = 'password';
+                btnElement.classList.remove('active');
+            }
+        };
+
+        const elements = {
+            registerWrapper: document.getElementById('registerWrapper'),
+            loginWrapper: document.getElementById('loginWrapper'),
+            mainTitle: document.getElementById('mainTitle'),
+            mainSubtitle: document.getElementById('mainSubtitle'),
+            messageDiv: document.getElementById('message')
+        };
+
+        const switchForm = (hideEl, showEl, title, subtitle) => {
+            hideEl.style.animation = 'slideUpFade 0.3s reverse forwards';
+            setTimeout(() => {
+                hideEl.classList.remove('active');
+                hideEl.style.animation = '';
+                showEl.classList.add('active');
+                elements.mainTitle.textContent = title;
+                elements.mainSubtitle.textContent = subtitle;
+                elements.messageDiv.innerHTML = '';
+            }, 300);
+        };
+
+        document.getElementById('switchToLogin').addEventListener('click', () => {
+            switchForm(elements.registerWrapper, elements.loginWrapper, 'مرحباً بعودتك', 'سجل دخولك إلى حسابك في LUXEN TECH');
+        });
+
+        document.getElementById('switchToRegister').addEventListener('click', () => {
+            switchForm(elements.loginWrapper, elements.registerWrapper, 'إنشاء حساب جديد', 'انضم إلى مجتمع LUXEN TECH');
+        });
+
+        const showMessage = (type, text) => {
+            const icon = type === 'success' 
+                ? '<svg width="22" height="22" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>'
+                : '<svg width="22" height="22" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>';
+            elements.messageDiv.innerHTML = `<div class="message ${type}">${icon} <span>${text}</span></div>`;
+        };
+
+        document.getElementById('registerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const pass = document.getElementById('password').value;
+            const confirm = document.getElementById('confirm').value;
+            
+            if (pass !== confirm) {
+                showMessage('error', 'كلمتا المرور غير متطابقتين، يرجى التأكد.');
+                return;
+            }
+
+            const btn = document.getElementById('registerBtn');
+            const originalText = btn.textContent;
+            btn.disabled = true;
+            btn.innerHTML = '<span style="opacity:0.8">جاري التوثيق...</span>';
+            
+            setTimeout(() => {
+                showMessage('success', 'تم إنشاء حسابك بنجاح! جاري تحويلك...');
+                btn.disabled = false;
+                btn.textContent = originalText;
+                this.reset();
+            }, 1800);
+        });
+
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const btn = document.getElementById('loginBtn');
+            const originalText = btn.textContent;
+            btn.disabled = true;
+            btn.innerHTML = '<span style="opacity:0.8">جاري التحقق...</span>';
+            
+            setTimeout(() => {
+                showMessage('success', 'تم تسجيل الدخول بنجاح! مرحباً بك.');
+                btn.disabled = false;
+                btn.textContent = originalText;
+            }, 1500);
+        });
+
+        const countries = [
+            { name: 'مصر', code: '20', flag: '🇪🇬' },
+            { name: 'السعودية', code: '966', flag: '🇸🇦' },
+            { name: 'الإمارات', code: '971', flag: '🇦🇪' },
+            { name: 'الكويت', code: '965', flag: '🇰🇼' },
+            { name: 'قطر', code: '974', flag: '🇶🇦' },
+            { name: 'البحرين', code: '973', flag: '🇧🇭' },
+            { name: 'عُمان', code: '968', flag: '🇴🇲' },
+            { name: 'الأردن', code: '962', flag: '🇯🇴' },
+            { name: 'لبنان', code: '961', flag: '🇱🇧' },
+            { name: 'سوريا', code: '963', flag: '🇸🇾' },
+            { name: 'العراق', code: '964', flag: '🇮🇶' },
+            { name: 'فلسطين', code: '970', flag: '🇵🇸' },
+            { name: 'المغرب', code: '212', flag: '🇲🇦' },
+            { name: 'الجزائر', code: '213', flag: '🇩🇿' },
+            { name: 'تونس', code: '216', flag: '🇹🇳' }
+        ];
+        
+        let selectedCountry = countries[0];
+        const countrySelector = document.getElementById('countrySelector');
+        const countrySelectorBtn = document.getElementById('countrySelectorBtn');
+        const countryList = document.getElementById('countryList');
+        const countrySearch = document.getElementById('countrySearch');
+        
+        function updateSelectorButton() {
+            countrySelectorBtn.innerHTML = `
+                <div style="display:flex; align-items:center; gap:6px;">
+                    <span class="flag">${selectedCountry.flag}</span>
+                    <span class="code" style="direction:ltr">+${selectedCountry.code}</span>
+                </div>
+                <span class="arrow">▼</span>
+            `;
+        }
+
+        function renderCountryList(filter = '') {
+            const term = filter.toLowerCase().trim();
+            const filtered = countries.filter(c => c.name.includes(term) || c.code.includes(term));
+            
+            if(filtered.length === 0) {
+                countryList.innerHTML = '<div style="padding:10px; text-align:center; color:var(--text-muted); font-size:13px;">لا توجد نتائج</div>';
+                return;
+            }
+
+            countryList.innerHTML = filtered.map(country => `
+                <div class="country-option ${country.code === selectedCountry.code ? 'selected' : ''}" 
+                     data-code="${country.code}" data-name="${country.name}" data-flag="${country.flag}">
+                    <span class="flag">${country.flag}</span>
+                    <span class="name">${country.name}</span>
+                    <span class="dial-code">+${country.code}</span>
+                </div>
+            `).join('');
+            
+            document.querySelectorAll('.country-option').forEach(option => {
+                option.addEventListener('click', function(e) {
+                    e.stopPropagation(); 
+                    selectedCountry = { 
+                        code: this.dataset.code, 
+                        name: this.dataset.name, 
+                        flag: this.dataset.flag 
+                    };
+                    updateSelectorButton();
+                    countrySelector.classList.remove('open');
+                    countrySearch.value = '';
+                    renderCountryList();
+                });
+            });
+        }
+        
+        countrySelectorBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            countrySelector.classList.toggle('open');
+            if (countrySelector.classList.contains('open')) {
+                setTimeout(() => countrySearch.focus(), 100);
+            }
+        });
+        
+        countrySearch.addEventListener('input', (e) => renderCountryList(e.target.value));
+        
+        document.addEventListener('click', (e) => {
+            if (!countrySelector.contains(e.target)) {
+                countrySelector.classList.remove('open');
+            }
+        });
+
+        updateSelectorButton();
+        renderCountryList();
+    </script>
+</body>
+</html>
